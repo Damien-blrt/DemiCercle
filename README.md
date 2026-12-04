@@ -26,12 +26,29 @@ Jeu multijoueur en temps réel pour 2 joueurs. Devinez la position de votre adve
 
 ```
 DemiCercle/
-├── index.html          → Structure HTML (SPA avec sections)
-├── style.css           → Design dark mode, glassmorphism, animations
-├── app.js              → Logique de jeu, Firebase sync, SVG interaction
-├── firebase-config.js  → Configuration Firebase + helpers
-├── themes.js           → 104 thèmes en 10 catégories
-└── README.md           → Ce fichier
+├── index.html                  → Structure HTML (SPA avec sections)
+├── style.css                   → Design dark mode, glassmorphism, animations
+├── src/
+│   ├── main.js                 → Point d'entrée & liaison des événements UI
+│   ├── data/
+│   │   └── themes.js           → Bibliothèque de thèmes et catégories
+│   ├── state/
+│   │   └── gameState.js        → État global de la partie
+│   ├── services/
+│   │   ├── firebase.js         → Configuration Firebase, refs et présence
+│   │   └── session.js          → Persistance et restauration de session
+│   ├── ui/
+│   │   ├── feedback.js         → Toasts, copie du code salle et confettis
+│   │   ├── screens.js          → Navigation entre écrans et en-têtes
+│   │   └── semicircle.js       → Géométrie, rendu et interaction SVG
+│   ├── utils/
+│   │   └── scoring.js          → Calcul des points et validation d'indice
+│   └── features/
+│       ├── room.js             → Création/connexion de salle et sync temps réel
+│       ├── themeSelector.js    → Filtrage, tirage et validation des thèmes
+│       ├── gameplay.js         → Envoi d'indice, devinette et manches
+│       └── results.js          → Écran de révélation et scores finaux
+└── README.md                   → Ce fichier
 ```
 
 ## 🛠️ Technologies

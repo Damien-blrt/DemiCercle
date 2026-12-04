@@ -3,7 +3,7 @@
 // Catégories exactes : Jeux videos, Sport, Internet, Absurde, Trash
 // =============================================================================
 
-const THEMES = [
+export const THEMES = [
     // ─── JEUX VIDÉOS ───
     { left: "Jeu plus injouable qu'un sudoku", right: "Jeu de l'année", category: "Jeux videos" },
     { left: "Gameplay à péter la manette", right: "Gameplay ultra addictif", category: "Jeux videos" },
@@ -28,7 +28,6 @@ const THEMES = [
     { left: "Vidéo TikTok insupportable", right: "Vidéo à voir en boucle", category: "Internet" },
     { left: "Influenceur problématique", right: "Influenceur lisse", category: "Internet" },
 
-
     // ─── ABSURDE ───
     { left: "Super-pouvoir inutile", right: "Super super-pouvoir", category: "Absurde" },
     { left: "Mort la plus pathétique possible", right: "Mort héroïque", category: "Absurde" },
@@ -43,11 +42,10 @@ const THEMES = [
     { left: "Extrême gauche", right: "Extrême droite", category: "Trash" },
     { left: "Relation toxique", right: "Green flag", category: "Trash" },
     { left: "Contenu complètement dégénéré", right: "Contenu culte", category: "Trash" },
-    { left: "Humour noir qui passe mal", right: "Blague légendaire", category: "Trash" },
+    { left: "Humour noir qui passe mal", right: "Blague légendaire", category: "Trash" }
 ];
 
-// Liste des catégories exactes
-const CATEGORIES = [
+export const CATEGORIES = [
     "Toutes",
     "Jeux videos",
     "Sport",
@@ -57,21 +55,22 @@ const CATEGORIES = [
 ];
 
 /**
- * Filtre les thèmes par catégorie
+ * Filtre les thèmes par catégorie.
  * @param {string} category - La catégorie à filtrer ("Toutes" pour tout)
- * @returns {Array} Les thèmes filtrés
+ * @returns {Array<{left: string, right: string, category: string}>} Les thèmes filtrés
  */
-function getThemesByCategory(category) {
+export function getThemesByCategory(category) {
     if (category === "Toutes") return [...THEMES];
-    return THEMES.filter(t => t.category === category);
+    return THEMES.filter((t) => t.category === category);
 }
 
 /**
- * Tire un thème aléatoire, optionnellement filtré par catégorie
+ * Tire un thème aléatoire, optionnellement filtré par catégorie.
  * @param {string} [category="Toutes"] - La catégorie
- * @returns {Object} Un thème aléatoire {left, right, category}
+ * @returns {{left: string, right: string, category: string}} Un thème aléatoire
  */
-function getRandomTheme(category = "Toutes") {
+export function getRandomTheme(category = "Toutes") {
     const filtered = getThemesByCategory(category);
     return filtered[Math.floor(Math.random() * filtered.length)];
 }
+

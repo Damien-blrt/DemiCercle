@@ -33,10 +33,10 @@
             </div>
 
             <div class="home-buttons">
-                <button id="btn-create" class="btn btn-primary btn-lg btn-block" onclick="showCreateScreen()">
+                <button id="btn-create" class="btn btn-primary btn-lg btn-block">
                     🎮 Créer une partie
                 </button>
-                <button id="btn-join" class="btn btn-secondary btn-lg btn-block" onclick="showJoinScreen()">
+                <button id="btn-join" class="btn btn-secondary btn-lg btn-block">
                     🔗 Rejoindre une partie
                 </button>
             </div>
@@ -52,7 +52,7 @@
          ÉCRAN: CRÉER UNE PARTIE
          ═══════════════════════════════════════════ -->
         <section id="screen-create" class="screen">
-            <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-home')"
+            <button class="btn btn-secondary btn-sm" data-go-screen="screen-home"
                 style="align-self: flex-start;">
                 ← Retour
             </button>
@@ -65,7 +65,7 @@
                         autocomplete="off">
                 </div>
                 <div class="mt-24">
-                    <button id="btn-create-room" class="btn btn-primary btn-block" onclick="createRoom()">
+                    <button id="btn-create-room" class="btn btn-primary btn-block">
                         Créer la salle
                     </button>
                 </div>
@@ -76,7 +76,7 @@
          ÉCRAN: REJOINDRE UNE PARTIE
          ═══════════════════════════════════════════ -->
         <section id="screen-join" class="screen">
-            <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-home')"
+            <button class="btn btn-secondary btn-sm" data-go-screen="screen-home"
                 style="align-self: flex-start;">
                 ← Retour
             </button>
@@ -94,7 +94,7 @@
                         autocomplete="off">
                 </div>
                 <div class="mt-24">
-                    <button id="btn-join-room" class="btn btn-success btn-block" onclick="joinRoom()">
+                    <button id="btn-join-room" class="btn btn-success btn-block">
                         Rejoindre
                     </button>
                 </div>
@@ -109,7 +109,7 @@
                 <h2 class="text-center mb-16">Salle d'attente</h2>
                 <p class="text-center text-muted mb-16">Partagez ce code avec votre adversaire :</p>
 
-                <div class="room-code-display" onclick="copyRoomCode()" title="Cliquer pour copier">
+                <div id="btn-copy-code" class="room-code-display" title="Cliquer pour copier">
                     <div>
                         <div class="code" id="waiting-room-code">------</div>
                         <div class="copy-hint">📋 Cliquer pour copier</div>
@@ -145,13 +145,13 @@
                         </div>
                         <span>En attente du 2ème joueur...</span>
                     </div>
-                    <button id="btn-start-game" class="btn btn-primary btn-block hidden" onclick="startGame()">
+                    <button id="btn-start-game" class="btn btn-primary btn-block hidden">
                         🚀 Lancer la partie !
                     </button>
                 </div>
             </div>
 
-            <button class="btn btn-secondary btn-sm mt-16" onclick="leaveRoom()">
+            <button id="btn-leave-waiting" class="btn btn-secondary btn-sm mt-16">
                 Quitter la salle
             </button>
         </section>
@@ -191,7 +191,7 @@
                 <div class="theme-list" id="theme-list"></div>
 
                 <!-- Tirage aléatoire -->
-                <button class="btn btn-secondary btn-sm btn-block" onclick="selectRandomThemeUI()">
+                <button id="btn-random-theme" class="btn btn-secondary btn-sm btn-block">
                     🎲 Thème aléatoire
                 </button>
 
@@ -208,13 +208,13 @@
                 </div>
 
                 <div class="mt-16">
-                    <button id="btn-confirm-theme" class="btn btn-primary btn-block" onclick="confirmTheme()" disabled>
+                    <button id="btn-confirm-theme" class="btn btn-primary btn-block" disabled>
                         Valider le thème
                     </button>
                 </div>
             </div>
 
-            <button class="btn btn-secondary btn-sm mt-16" onclick="confirmLeaveRoom()">
+            <button class="btn btn-secondary btn-sm mt-16" data-action="leave-confirm">
                 🚪 Quitter la partie
             </button>
         </section>
@@ -251,7 +251,7 @@
                 </div>
             </div>
 
-            <button class="btn btn-secondary btn-sm mt-16" onclick="confirmLeaveRoom()">
+            <button class="btn btn-secondary btn-sm mt-16" data-action="leave-confirm">
                 🚪 Quitter la partie
             </button>
         </section>
@@ -353,12 +353,12 @@
                     maxlength="60" autocomplete="off" style="text-align: center; font-size: 1.2rem; font-weight: bold;">
             </div>
 
-            <button id="btn-confirm-place" class="btn btn-primary btn-block btn-lg" onclick="confirmPlacement()"
+            <button id="btn-confirm-place" class="btn btn-primary btn-block btn-lg"
                 disabled>
                 ✅ Envoyer l'indice
             </button>
 
-            <button class="btn btn-secondary btn-sm mt-16" onclick="confirmLeaveRoom()">
+            <button class="btn btn-secondary btn-sm mt-16" data-action="leave-confirm">
                 🚪 Quitter la partie
             </button>
         </section>
@@ -450,11 +450,11 @@
                 <div class="value-label">Ta devinette</div>
             </div>
 
-            <button id="btn-confirm-guess" class="btn btn-warm btn-block btn-lg" onclick="confirmGuess()" disabled>
+            <button id="btn-confirm-guess" class="btn btn-warm btn-block btn-lg" disabled>
                 🎯 Valider ma devinette
             </button>
 
-            <button class="btn btn-secondary btn-sm mt-16" onclick="confirmLeaveRoom()">
+            <button class="btn btn-secondary btn-sm mt-16" data-action="leave-confirm">
                 🚪 Quitter la partie
             </button>
         </section>
@@ -495,7 +495,7 @@
                 </div>
             </div>
 
-            <button class="btn btn-secondary btn-sm mt-16" onclick="confirmLeaveRoom()">
+            <button class="btn btn-secondary btn-sm mt-16" data-action="leave-confirm">
                 🚪 Quitter la partie
             </button>
         </section>
@@ -606,11 +606,11 @@
                 </div>
             </div>
 
-            <button id="btn-next-round" class="btn btn-primary btn-block btn-lg mt-16" onclick="nextRound()">
+            <button id="btn-next-round" class="btn btn-primary btn-block btn-lg mt-16">
                 Manche suivante →
             </button>
 
-            <button class="btn btn-secondary btn-sm mt-16" onclick="confirmLeaveRoom()">
+            <button class="btn btn-secondary btn-sm mt-16" data-action="leave-confirm">
                 🚪 Quitter la partie
             </button>
         </section>
@@ -646,8 +646,8 @@
                 </div>
 
                 <div class="btn-group mt-24">
-                    <button class="btn btn-primary" onclick="playAgain()">🔄 Rejouer</button>
-                    <button class="btn btn-secondary" onclick="backToHome()">🏠 Accueil</button>
+                    <button id="btn-play-again" class="btn btn-primary">🔄 Rejouer</button>
+                    <button id="btn-back-home" class="btn btn-secondary">🏠 Accueil</button>
                 </div>
             </div>
         </section>
@@ -668,9 +668,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
     <!-- Application Scripts -->
-    <script src="themes.js?v=2"></script>
-    <script src="firebase-config.js?v=2"></script>
-    <script src="app.js?v=2"></script>
+    <script type="module" src="src/main.js?v=3"></script>
 
 </body>
 

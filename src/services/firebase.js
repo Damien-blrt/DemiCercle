@@ -1,11 +1,7 @@
 // =============================================================================
-// firebase-config.js — Configuration Firebase Realtime Database
-// Remplacez les valeurs ci-dessous par celles de votre projet Firebase
+// firebase.js — Configuration Firebase Realtime Database et helpers
 // =============================================================================
 
-// ─── Configuration Firebase ───
-// Rendez-vous sur https://console.firebase.google.com/
-// Créez un projet → Realtime Database → Récupérez votre config
 const firebaseConfig = {
     apiKey: "AIzaSyDQjCL6eO8tkmWRHS_UcAf9AQLh12hjm0U",
     authDomain: "demicercle-db.firebaseapp.com",
@@ -17,77 +13,98 @@ const firebaseConfig = {
     measurementId: "G-FL814PNBKK"
 };
 
-// ─── Initialisation Firebase ───
-let app, database;
+let database = null;
 
 try {
-    app = firebase.initializeApp(firebaseConfig);
+    firebase.initializeApp(firebaseConfig);
     database = firebase.database();
     console.log("✅ Firebase initialisé avec succès");
 } catch (error) {
     console.error("❌ Erreur d'initialisation Firebase:", error);
-    // On affichera un message à l'utilisateur dans app.js
 }
 
-// ─── Helpers Firebase ───
+/**
+ * Retourne l'instance Firebase Realtime Database.
+ * @returns {firebase.database.Database|null}
+ */
+export function getDatabase() {
+    return database;
+}
 
 /**
- * Référence à une salle dans la base de données
+ * Retourne le timestamp serveur Firebase.
+ * @returns {object}
+ */
+export function getServerTimestamp() {
+    return firebase.database.ServerValue.TIMESTAMP;
+}
+
+/**
+ * Référence à une salle dans la base de données.
  * @param {string} roomCode - Code de la salle
  * @returns {firebase.database.Reference}
  */
-function getRoomRef(roomCode) {
+export function getRoomRef(roomCode) {
     return database.ref(`rooms/${roomCode}`);
 }
 
 /**
- * Référence à un joueur dans une salle
+ * Référence à un joueur dans une salle.
  * @param {string} roomCode - Code de la salle
  * @param {string} playerRole - "playerA" ou "playerB"
  * @returns {firebase.database.Reference}
  */
-function getPlayerRef(roomCode, playerRole) {
+export function getPlayerRef(roomCode, playerRole) {
     return database.ref(`rooms/${roomCode}/players/${playerRole}`);
 }
 
 /**
- * Configure la détection de présence pour un joueur
- * Marque le joueur comme déconnecté quand il quitte la page
+ * Configure la détection de présence pour un joueur.
+ * Marque le joueur comme déconnecté quand il quitte la page.
  * @param {string} roomCode - Code de la salle
  * @param {string} playerRole - "playerA" ou "playerB"
+ * @returns {Function} Fonction de nettoyage à appeler en quittant la salle
  */
-function setupPresence(roomCode, playerRole) {
+export function setupPresence(roomCode, playerRole) {
     const playerRef = getPlayerRef(roomCode, playerRole);
     const connectedRef = database.ref('.info/connected');
 
-    connectedRef.on('value', (snap) => {
+    const onConnected = (snap) => {
         if (snap.val() === true) {
-            // Marquer comme connecté
-            playerRef.update({ connected: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+            playerRef.update({
+                connected: true,
+                lastSeen: getServerTimestamp()
+            });
 
-            // En cas de déconnexion, marquer comme déconnecté
             playerRef.onDisconnect().update({
                 connected: false,
-                lastSeen: firebase.database.ServerValue.TIMESTAMP
+                lastSeen: getServerTimestamp()
             });
         }
-    });
+    };
 
-    // Heartbeat toutes les 30 secondes
-    setInterval(() => {
-        playerRef.update({ lastSeen: firebase.database.ServerValue.TIMESTAMP });
+    connectedRef.on('value', onConnected);
+
+    const heartbeatId = setInterval(() => {
+        playerRef.update({ lastSeen: getServerTimestamp() });
     }, 30000);
+
+    return () => {
+        connectedRef.off('value', onConnected);
+        clearInterval(heartbeatId);
+    };
 }
 
 /**
- * Génère un code de salle aléatoire de 6 caractères
+ * Génère un code de salle aléatoire de 6 caractères (sans caractères ambigus).
  * @returns {string} Code alphanumérique majuscule
  */
-function generateRoomCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Sans I, O, 0, 1 pour éviter confusion
+export function generateRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
     for (let i = 0; i < 6; i++) {
         code += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     return code;
 }
+
