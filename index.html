@@ -8,7 +8,7 @@
         content="Jeu du Demi-Cercle — Devinez la position de votre adversaire sur un demi-cercle. Jeu multijoueur en temps réel pour 2 joueurs.">
     <meta name="theme-color" content="#06080f">
     <title>Demi-Cercle — Le Jeu de Devinettes</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='80'>🎯</text></svg>">
 </head>
@@ -30,6 +30,19 @@
                 <h1><span class="gradient-text">Demi-Cercle</span></h1>
                 <p>Devinez la position de votre adversaire sur le demi-cercle. Plus vous êtes proches, plus vous marquez
                     !</p>
+            </div>
+
+            <div class="mode-select" id="mode-select">
+                <button class="mode-card active" data-mode="semicircle">
+                    <span class="mode-emoji">🎯</span>
+                    <span class="mode-name">Demi-Cercle</span>
+                    <span class="mode-desc">Position sur un arc</span>
+                </button>
+                <button class="mode-card" data-mode="color">
+                    <span class="mode-emoji">🎨</span>
+                    <span class="mode-name">Devine la couleur</span>
+                    <span class="mode-desc">Indices &amp; teintes</span>
+                </button>
             </div>
 
             <div class="home-buttons">
@@ -616,6 +629,288 @@
         </section>
 
         <!-- ═══════════════════════════════════════════
+         ÉCRAN: TIRAGE / INDICE 1 (Meneur)
+         ═══════════════════════════════════════════ -->
+        <section id="screen-cd" class="screen">
+            <div class="scores-header" id="cd-scores-header">
+                <div class="score-display">
+                    <div class="score-value a" id="cd-score-a">0</div>
+                    <div class="score-label" id="cd-name-a">Joueur A</div>
+                </div>
+                <div class="round-indicator">
+                    <div class="round-number" id="cd-round">1/10</div>
+                    <div class="round-label">Manche</div>
+                </div>
+                <div class="score-display">
+                    <div class="score-value b" id="cd-score-b">0</div>
+                    <div class="score-label" id="cd-name-b">Joueur B</div>
+                </div>
+            </div>
+
+            <div class="role-indicator respondent">
+                <span class="role-icon">🎨</span>
+                <span>Tu es le Meneur — Choisis une teinte et donne un indice</span>
+            </div>
+
+            <div class="card card-sm text-center">
+                <div class="text-muted text-sm uppercase tracking-wider mb-8">Ta carte (4 teintes)</div>
+                <div class="color-swatches" id="cd-swatches"></div>
+                <p class="text-muted text-sm mt-8">Choisis secrètement l'une des 4 teintes.</p>
+            </div>
+
+            <div class="color-board-wrap">
+                <div class="color-board" id="cd-board"></div>
+            </div>
+
+            <div class="input-group hint-input-container">
+                <input type="text" id="cd-clue-input" placeholder="Indice en 1 mot (ex: pomme, lagon)"
+                    maxlength="30" autocomplete="off"
+                    style="text-align: center; font-size: 1.2rem; font-weight: bold;">
+            </div>
+
+            <button id="btn-cd-confirm" class="btn btn-primary btn-block btn-lg" disabled>
+                ✅ Valider la teinte &amp; l'indice
+            </button>
+
+            <button class="btn btn-secondary btn-sm" data-action="leave-confirm">
+                🚪 Quitter la partie
+            </button>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+         ÉCRAN: ATTENTE (mode couleur)
+         ═══════════════════════════════════════════ -->
+        <section id="screen-cw" class="screen">
+            <div class="scores-header" id="cw-scores-header">
+                <div class="score-display">
+                    <div class="score-value a" id="cw-score-a">0</div>
+                    <div class="score-label" id="cw-name-a">Joueur A</div>
+                </div>
+                <div class="round-indicator">
+                    <div class="round-number" id="cw-round">1/10</div>
+                    <div class="round-label">Manche</div>
+                </div>
+                <div class="score-display">
+                    <div class="score-value b" id="cw-score-b">0</div>
+                    <div class="score-label" id="cw-name-b">Joueur B</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="waiting-overlay">
+                    <div class="spinner"></div>
+                    <h3 id="cw-waiting-text">En attente de l'autre joueur...</h3>
+                    <p class="text-muted mt-8" id="cw-waiting-subtext">Patiente un instant</p>
+                </div>
+            </div>
+
+            <div class="color-board-wrap hidden" id="cw-board-wrap">
+                <div class="color-board" id="cw-board"></div>
+            </div>
+            <p class="text-muted text-sm text-center hidden" id="cw-secret-caption">🔒 Ta teinte secrète</p>
+
+            <button class="btn btn-secondary btn-sm" data-action="leave-confirm">
+                🚪 Quitter la partie
+            </button>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+         ÉCRAN: PION 1 (Devin)
+         ═══════════════════════════════════════════ -->
+        <section id="screen-cg1" class="screen">
+            <div class="scores-header" id="cg1-scores-header">
+                <div class="score-display">
+                    <div class="score-value a" id="cg1-score-a">0</div>
+                    <div class="score-label" id="cg1-name-a">Joueur A</div>
+                </div>
+                <div class="round-indicator">
+                    <div class="round-number" id="cg1-round">1/10</div>
+                    <div class="round-label">Manche</div>
+                </div>
+                <div class="score-display">
+                    <div class="score-value b" id="cg1-score-b">0</div>
+                    <div class="score-label" id="cg1-name-b">Joueur B</div>
+                </div>
+            </div>
+
+            <div class="role-indicator guesser">
+                <span class="role-icon">🤔</span>
+                <span>Tu es le Devin — Place ton 1er pion</span>
+            </div>
+
+            <div class="hint-display card card-sm text-center">
+                <div class="text-muted text-sm uppercase tracking-wider mb-8">Indice (1 mot)</div>
+                <div class="hint-word text-gradient text-xl font-bold" id="cg1-hint-word">---</div>
+            </div>
+
+            <div class="color-board-wrap">
+                <div class="color-board" id="cg1-board"></div>
+            </div>
+
+            <p class="text-muted text-sm text-center">Clique sur la case qui correspond le mieux à l'indice.</p>
+
+            <button id="btn-cg1-confirm" class="btn btn-warm btn-block btn-lg" disabled>
+                📌 Valider mon 1er pion
+            </button>
+
+            <button class="btn btn-secondary btn-sm" data-action="leave-confirm">
+                🚪 Quitter la partie
+            </button>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+         ÉCRAN: INDICE 2 (Meneur)
+         ═══════════════════════════════════════════ -->
+        <section id="screen-cc2" class="screen">
+            <div class="scores-header" id="cc2-scores-header">
+                <div class="score-display">
+                    <div class="score-value a" id="cc2-score-a">0</div>
+                    <div class="score-label" id="cc2-name-a">Joueur A</div>
+                </div>
+                <div class="round-indicator">
+                    <div class="round-number" id="cc2-round">1/10</div>
+                    <div class="round-label">Manche</div>
+                </div>
+                <div class="score-display">
+                    <div class="score-value b" id="cc2-score-b">0</div>
+                    <div class="score-label" id="cc2-name-b">Joueur B</div>
+                </div>
+            </div>
+
+            <div class="role-indicator respondent">
+                <span class="role-icon">🎨</span>
+                <span>Tu es le Meneur — Second indice (2 mots max)</span>
+            </div>
+
+            <div class="hint-display card card-sm text-center">
+                <div class="text-muted text-sm uppercase tracking-wider mb-8">Ton 1er indice</div>
+                <div class="hint-word text-gradient text-xl font-bold" id="cc2-clue1-word">---</div>
+            </div>
+
+            <div class="color-board-wrap">
+                <div class="color-board" id="cc2-board"></div>
+            </div>
+
+            <p class="text-muted text-sm text-center">Le pion du Devin est visible. Affine ton indice.</p>
+
+            <div class="input-group hint-input-container">
+                <input type="text" id="cc2-clue-input" placeholder="Second indice (2 mots max)"
+                    maxlength="40" autocomplete="off"
+                    style="text-align: center; font-size: 1.2rem; font-weight: bold;">
+            </div>
+
+            <button id="btn-cc2-confirm" class="btn btn-primary btn-block btn-lg" disabled>
+                ✅ Envoyer le second indice
+            </button>
+
+            <button class="btn btn-secondary btn-sm" data-action="leave-confirm">
+                🚪 Quitter la partie
+            </button>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+         ÉCRAN: PION 2 (Devin)
+         ═══════════════════════════════════════════ -->
+        <section id="screen-cg2" class="screen">
+            <div class="scores-header" id="cg2-scores-header">
+                <div class="score-display">
+                    <div class="score-value a" id="cg2-score-a">0</div>
+                    <div class="score-label" id="cg2-name-a">Joueur A</div>
+                </div>
+                <div class="round-indicator">
+                    <div class="round-number" id="cg2-round">1/10</div>
+                    <div class="round-label">Manche</div>
+                </div>
+                <div class="score-display">
+                    <div class="score-value b" id="cg2-score-b">0</div>
+                    <div class="score-label" id="cg2-name-b">Joueur B</div>
+                </div>
+            </div>
+
+            <div class="role-indicator guesser">
+                <span class="role-icon">🤔</span>
+                <span>Tu es le Devin — Place ton 2nd pion pour affiner</span>
+            </div>
+
+            <div class="hint-display card card-sm text-center">
+                <div class="text-muted text-sm uppercase tracking-wider mb-8">Second indice</div>
+                <div class="hint-word text-gradient text-xl font-bold" id="cg2-hint-word">---</div>
+                <div class="text-muted text-xs mt-8">1er indice : <span id="cg2-hint1-word">---</span></div>
+            </div>
+
+            <div class="color-board-wrap">
+                <div class="color-board" id="cg2-board"></div>
+            </div>
+
+            <p class="text-muted text-sm text-center">Clique sur la case de ton 2nd pion.</p>
+
+            <button id="btn-cg2-confirm" class="btn btn-warm btn-block btn-lg" disabled>
+                📌 Valider mon 2nd pion
+            </button>
+
+            <button class="btn btn-secondary btn-sm" data-action="leave-confirm">
+                🚪 Quitter la partie
+            </button>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
+         ÉCRAN: RÉVÉLATION COULEUR
+         ═══════════════════════════════════════════ -->
+        <section id="screen-cr" class="screen">
+            <div class="scores-header" id="cr-scores-header">
+                <div class="score-display">
+                    <div class="score-value a" id="cr-score-a">0</div>
+                    <div class="score-label" id="cr-name-a">Joueur A</div>
+                </div>
+                <div class="round-indicator">
+                    <div class="round-number" id="cr-round">1/10</div>
+                    <div class="round-label">Manche</div>
+                </div>
+                <div class="score-display">
+                    <div class="score-value b" id="cr-score-b">0</div>
+                    <div class="score-label" id="cr-name-b">Joueur B</div>
+                </div>
+            </div>
+
+            <div class="role-indicator respondent">
+                <span class="role-icon">🎯</span>
+                <span>Révélation — Cadres de proximité</span>
+            </div>
+
+            <div class="hint-display card card-sm text-center">
+                <div class="text-muted text-sm uppercase tracking-wider mb-8">Indices du Meneur</div>
+                <div class="hint-word text-gradient text-xl font-bold"><span id="cr-clue1">---</span> · <span id="cr-clue2">---</span></div>
+            </div>
+
+            <div class="color-board-wrap">
+                <div class="color-board" id="cr-board"></div>
+                <div class="color-frames" id="cr-frames"></div>
+            </div>
+
+            <div class="reveal-result" id="cr-result" style="visibility: hidden;">
+                <div class="distance-display">
+                    <div class="distance-item">
+                        <div class="label">Devin</div>
+                        <div class="value b" id="cr-devin-points">+0</div>
+                    </div>
+                    <div class="distance-divider"></div>
+                    <div class="distance-item">
+                        <div class="label">Meneur</div>
+                        <div class="value a" id="cr-meneur-points">+0</div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-cr-next" class="btn btn-primary btn-block btn-lg">
+                Manche suivante →
+            </button>
+
+            <button class="btn btn-secondary btn-sm" data-action="leave-confirm">
+                🚪 Quitter la partie
+            </button>
+        </section>
+
+        <!-- ═══════════════════════════════════════════
          ÉCRAN: TABLEAU DES SCORES FINAL
          ═══════════════════════════════════════════ -->
         <section id="screen-scores" class="screen">
@@ -668,7 +963,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
     <!-- Application Scripts -->
-    <script type="module" src="src/main.js?v=3"></script>
+    <script type="module" src="src/main.js?v=4"></script>
 
 </body>
 

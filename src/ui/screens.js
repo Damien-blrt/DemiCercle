@@ -4,7 +4,10 @@
 
 import { state } from '../state/gameState.js';
 
-const SCORE_HEADER_PREFIXES = ['theme', 'tw', 'place', 'guess', 'wo', 'reveal'];
+const SCORE_HEADER_PREFIXES = [
+    'theme', 'tw', 'place', 'guess', 'wo', 'reveal',
+    'cd', 'cw', 'cg1', 'cc2', 'cg2', 'cr'
+];
 
 /**
  * Affiche un écran par son ID et masque les autres.

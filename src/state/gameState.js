@@ -7,9 +7,14 @@ export const state = {
     playerRole: null,     // "playerA" ou "playerB"
     playerName: null,
     currentScreen: 'screen-home',
+    mode: 'semicircle',   // "semicircle" (Demi-Cercle) ou "color" (Devine la couleur)
     selectedValue: null,  // Valeur sélectionnée sur le demi-cercle (0-100)
     selectedTheme: null,  // Thème sélectionné { left, right, category }
     selectedCategory: 'Toutes',
+    // État spécifique au mode "Devine la couleur"
+    cardIndices: [],      // 4 cases de la carte tirée
+    selectedCell: null,   // Case sélectionnée (cible ou pion) selon la phase
+    pawn1Index: null,     // Premier pion posé par le Devin
     listeners: [],        // Listeners Firebase actifs à nettoyer
     presenceCleanup: null // Fonction de nettoyage de la présence Firebase
 };
@@ -23,5 +28,8 @@ export function resetSessionState() {
     state.playerName = null;
     state.selectedValue = null;
     state.selectedTheme = null;
+    state.cardIndices = [];
+    state.selectedCell = null;
+    state.pawn1Index = null;
 }
 

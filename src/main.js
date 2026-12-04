@@ -28,6 +28,14 @@ import {
     nextRound,
     setupGameplayInputListeners
 } from './features/gameplay.js';
+import {
+    confirmClue2,
+    confirmColorDraw,
+    confirmPawn1,
+    confirmPawn2,
+    setupColorInputListeners
+} from './features/colorGame.js';
+import { state } from './state/gameState.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     bindUIActions();
@@ -35,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupRoomInputListeners();
     setupThemeInputListeners();
     setupGameplayInputListeners();
+    setupColorInputListeners();
     tryRestoreSession(listenToRoom);
 });
 
@@ -59,11 +68,31 @@ function bindUIActions() {
     document.getElementById('btn-confirm-guess')?.addEventListener('click', confirmGuess);
     document.getElementById('btn-next-round')?.addEventListener('click', nextRound);
 
+    document.getElementById('btn-cd-confirm')?.addEventListener('click', confirmColorDraw);
+    document.getElementById('btn-cg1-confirm')?.addEventListener('click', confirmPawn1);
+    document.getElementById('btn-cc2-confirm')?.addEventListener('click', confirmClue2);
+    document.getElementById('btn-cg2-confirm')?.addEventListener('click', confirmPawn2);
+
     document.getElementById('btn-play-again')?.addEventListener('click', playAgain);
     document.getElementById('btn-back-home')?.addEventListener('click', backToHome);
 
     document.querySelectorAll('[data-action="leave-confirm"]').forEach((btn) => {
         btn.addEventListener('click', confirmLeaveRoom);
+    });
+
+    document.querySelectorAll('.mode-card').forEach((card) => {
+        card.addEventListener('click', () => selectMode(card.dataset.mode));
+    });
+}
+
+/**
+ * Sélectionne le mode de jeu choisi sur l'écran d'accueil.
+ * @param {'semicircle'|'color'} mode
+ */
+function selectMode(mode) {
+    state.mode = mode === 'color' ? 'color' : 'semicircle';
+    document.querySelectorAll('.mode-card').forEach((card) => {
+        card.classList.toggle('active', card.dataset.mode === state.mode);
     });
 }
 

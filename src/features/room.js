@@ -21,6 +21,8 @@ import {
 } from '../ui/semicircle.js';
 import { renderThemeList } from './themeSelector.js';
 import { showFinalScores, showRevealScreen } from './results.js';
+import { handleColorRoomUpdate } from './colorGame.js';
+import { drawCard } from '../data/colors.js';
 
 /**
  * Crée une nouvelle salle Firebase et bascule sur la salle d'attente.
@@ -45,8 +47,10 @@ export async function createRoom() {
             exists = snap.exists();
         }
 
+        const isColorMode = state.mode === 'color';
         const roomData = {
             status: 'waiting',
+            mode: isColorMode ? 'color' : 'semicircle',
             players: {
                 playerA: {
                     name,
@@ -59,10 +63,17 @@ export async function createRoom() {
             totalRounds: 10,
             respondent: 'playerA',
             guesser: 'playerB',
+            leader: 'playerA',
             theme: null,
             targetValue: null,
             hintWord: null,
             guessValue: null,
+            cardIndices: null,
+            targetIndex: null,
+            clue1: null,
+            clue2: null,
+            pawn1Index: null,
+            pawn2Index: null,
             history: [],
             createdAt: getServerTimestamp()
         };
@@ -138,6 +149,7 @@ export async function joinRoom() {
         state.roomCode = code;
         state.playerRole = 'playerB';
         state.playerName = name;
+        state.mode = room.mode === 'color' ? 'color' : 'semicircle';
         saveSession();
 
         state.presenceCleanup = setupPresence(code, 'playerB');
@@ -194,12 +206,27 @@ export function confirmLeaveRoom() {
  */
 export async function startGame() {
     try {
-        await getRoomRef(state.roomCode).update({
-            status: 'choosing_theme',
-            currentRound: 1,
-            respondent: 'playerA',
-            guesser: 'playerB'
-        });
+        if (state.mode === 'color') {
+            await getRoomRef(state.roomCode).update({
+                status: 'color_draw',
+                currentRound: 1,
+                leader: 'playerA',
+                guesser: 'playerB',
+                cardIndices: drawCard(),
+                targetIndex: null,
+                clue1: null,
+                clue2: null,
+                pawn1Index: null,
+                pawn2Index: null
+            });
+        } else {
+            await getRoomRef(state.roomCode).update({
+                status: 'choosing_theme',
+                currentRound: 1,
+                respondent: 'playerA',
+                guesser: 'playerB'
+            });
+        }
         showToast('La partie commence !', 'success');
     } catch (error) {
         console.error('Erreur lancement:', error);
@@ -212,19 +239,37 @@ export async function startGame() {
  */
 export async function playAgain() {
     try {
-        await getRoomRef(state.roomCode).update({
-            status: 'choosing_theme',
-            currentRound: 1,
-            respondent: 'playerA',
-            guesser: 'playerB',
-            theme: null,
-            targetValue: null,
-            hintWord: null,
-            guessValue: null,
-            history: [],
-            'players/playerA/score': 0,
-            'players/playerB/score': 0
-        });
+        if (state.mode === 'color') {
+            await getRoomRef(state.roomCode).update({
+                status: 'color_draw',
+                currentRound: 1,
+                leader: 'playerA',
+                guesser: 'playerB',
+                cardIndices: drawCard(),
+                targetIndex: null,
+                clue1: null,
+                clue2: null,
+                pawn1Index: null,
+                pawn2Index: null,
+                history: [],
+                'players/playerA/score': 0,
+                'players/playerB/score': 0
+            });
+        } else {
+            await getRoomRef(state.roomCode).update({
+                status: 'choosing_theme',
+                currentRound: 1,
+                respondent: 'playerA',
+                guesser: 'playerB',
+                theme: null,
+                targetValue: null,
+                hintWord: null,
+                guessValue: null,
+                history: [],
+                'players/playerA/score': 0,
+                'players/playerB/score': 0
+            });
+        }
         showToast('Nouvelle partie !', 'success');
     } catch (error) {
         console.error('Erreur rejouer:', error);
@@ -275,8 +320,16 @@ function handleRoomUpdate(room) {
     const isPlayerA = state.playerRole === 'playerA';
     const isRespondent = room.respondent === state.playerRole;
 
+    // Garde le mode local synchronisé avec la salle (utile après restauration de session).
+    state.mode = room.mode === 'color' ? 'color' : 'semicircle';
+
     updateWaitingPlayers(room, isPlayerA);
     updateAllScoreHeaders(room);
+
+    if (room.mode === 'color') {
+        handleColorRoomUpdate(room);
+        return;
+    }
 
     switch (room.status) {
         case 'waiting':
